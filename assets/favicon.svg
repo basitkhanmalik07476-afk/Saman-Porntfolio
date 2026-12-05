@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Saman Iftikhar</title>
+  <style>
+    .mark-s { fill: #073c6f; }
+    .mark-i { fill: #00bdf7; }
+    @media (prefers-color-scheme: dark) {
+      .mark-s { fill: #ffffff; }
+      .mark-i { fill: #39d6ff; }
+    }
+  </style>
+  <g transform="translate(0 16) scale(0.75)">
+    <path class="mark-s" d="M76 10H40C22 10 12 20 12 36C12 51 22 57 40 59L55 61C62 62 65 64 65 68C65 72 62 75 54 75H17L10 90H55C74 90 84 80 84 65C84 51 74 44 57 42L39 40C32 39 29 37 29 33C29 29 32 26 40 26H69L76 10Z" />
+    <path class="mark-i" d="M93 10H130V26H117V74H130V90H93V74H106V26H93V10Z" />
+  </g>
+</svg>
