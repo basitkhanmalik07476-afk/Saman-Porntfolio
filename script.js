@@ -152,6 +152,64 @@ document.addEventListener('DOMContentLoaded', () => {
   // ===========================
   // Scroll Reveal Animations
   // ===========================
+  const heroContent = document.querySelector('.hero-container');
+  if (heroContent) {
+    heroContent.classList.add('hero-enter');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => heroContent.classList.add('hero-visible'));
+    });
+  }
+
+  const slideSections = Array.from(document.querySelectorAll('main section.section'));
+  const slideTargets = slideSections.map((section) => {
+    const content = Array.from(section.children).find((child) => child.classList.contains('container'));
+    return content || section;
+  });
+
+  slideTargets.forEach((target, index) => {
+    target.classList.add('section-slide');
+    target.classList.add(index % 2 === 0 ? 'section-slide-left' : 'section-slide-right');
+  });
+
+  if ('IntersectionObserver' in window) {
+    const sectionObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('section-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.09, rootMargin: '0px 0px -6% 0px' }
+    );
+
+    slideTargets.forEach((target) => sectionObserver.observe(target));
+  } else {
+    slideTargets.forEach((target) => target.classList.add('section-visible'));
+  }
+
+  const footerContent = footer?.querySelector('.footer-bar');
+  if (footerContent) {
+    footerContent.classList.add('footer-enter');
+    if ('IntersectionObserver' in window) {
+      const footerObserver = new IntersectionObserver(
+        (entries, observer) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('footer-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+      footerObserver.observe(footerContent);
+    } else {
+      footerContent.classList.add('footer-visible');
+    }
+  }
+
   const revealEls = document.querySelectorAll('.reveal-up, .reveal-left, .reveal-right');
   if ('IntersectionObserver' in window) {
     const revealObserver = new IntersectionObserver(
@@ -175,63 +233,81 @@ document.addEventListener('DOMContentLoaded', () => {
   // Skill Bars Fill Animation
   // ===========================
   const skillFills = document.querySelectorAll('.skill-bar-fill');
-  const skillObserver = new IntersectionObserver(
-    (entries, observer) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const fill = entry.target;
-          const targetWidth = fill.getAttribute('data-width');
-          if (targetWidth) fill.style.width = targetWidth;
-          observer.unobserve(fill);
-        }
-      });
-    },
-    { threshold: 0.3 }
-  );
+  if ('IntersectionObserver' in window) {
+    const skillObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const fill = entry.target;
+            const targetWidth = fill.getAttribute('data-width');
+            if (targetWidth) fill.style.width = targetWidth;
+            observer.unobserve(fill);
+          }
+        });
+      },
+      { threshold: 0.3 }
+    );
 
-  skillFills.forEach((bar) => skillObserver.observe(bar));
+    skillFills.forEach((bar) => skillObserver.observe(bar));
+  } else {
+    skillFills.forEach((bar) => {
+      const targetWidth = bar.getAttribute('data-width');
+      if (targetWidth) bar.style.width = targetWidth;
+    });
+  }
 
   // ===========================
   // Animated Stat Counters
   // ===========================
   const statNums = document.querySelectorAll('.stat-num[data-target]');
-  const statObserver = new IntersectionObserver(
-    (entries, observer) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const el = entry.target;
-        const target = Number(el.getAttribute('data-target'));
-        const prefix = el.getAttribute('data-prefix') || '';
-        const suffix = el.getAttribute('data-suffix') || '';
-        const padLength = Number(el.getAttribute('data-pad')) || 0;
-        const duration = 1200;
-        const startTime = performance.now();
+  if ('IntersectionObserver' in window) {
+    const statObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          const target = Number(el.getAttribute('data-target'));
+          const prefix = el.getAttribute('data-prefix') || '';
+          const suffix = el.getAttribute('data-suffix') || '';
+          const padLength = Number(el.getAttribute('data-pad')) || 0;
+          const duration = 1200;
+          const startTime = performance.now();
 
-        function formatVal(num) {
-          const str = padLength ? String(num).padStart(padLength, '0') : String(num);
-          return `${prefix}${str}${suffix}`;
-        }
-
-        function updateCounter(now) {
-          const progress = Math.min((now - startTime) / duration, 1);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          const value = Math.round(target * eased);
-          el.textContent = formatVal(value);
-          if (progress < 1) {
-            requestAnimationFrame(updateCounter);
-          } else {
-            el.textContent = formatVal(target);
+          function formatVal(num) {
+            const str = padLength ? String(num).padStart(padLength, '0') : String(num);
+            return `${prefix}${str}${suffix}`;
           }
-        }
 
-        requestAnimationFrame(updateCounter);
-        observer.unobserve(el);
-      });
-    },
-    { threshold: 0.5 }
-  );
+          function updateCounter(now) {
+            const progress = Math.min((now - startTime) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            const value = Math.round(target * eased);
+            el.textContent = formatVal(value);
+            if (progress < 1) {
+              requestAnimationFrame(updateCounter);
+            } else {
+              el.textContent = formatVal(target);
+            }
+          }
 
-  statNums.forEach((stat) => statObserver.observe(stat));
+          requestAnimationFrame(updateCounter);
+          observer.unobserve(el);
+        });
+      },
+      { threshold: 0.5 }
+    );
+
+    statNums.forEach((stat) => statObserver.observe(stat));
+  } else {
+    statNums.forEach((stat) => {
+      const target = Number(stat.getAttribute('data-target'));
+      const prefix = stat.getAttribute('data-prefix') || '';
+      const suffix = stat.getAttribute('data-suffix') || '';
+      const padLength = Number(stat.getAttribute('data-pad')) || 0;
+      const value = padLength ? String(target).padStart(padLength, '0') : String(target);
+      stat.textContent = `${prefix}${value}${suffix}`;
+    });
+  }
 
   // ===========================
   // Projects Category Filter
@@ -476,7 +552,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('contactNavBtn')?.addEventListener('click', (e) => {
     e.preventDefault();
-    openHireModal();
+    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
   });
 
   closeModalBtn.addEventListener('click', closeHireModal);
@@ -515,6 +591,29 @@ document.addEventListener('DOMContentLoaded', () => {
     ].join('\n');
     window.location.href = `mailto:samaniftikharit@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
+
+  const contactSectionForm = document.getElementById('contactSectionForm');
+  if (contactSectionForm) {
+    contactSectionForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const firstName = document.getElementById('contactFirstName').value.trim();
+      const lastName = document.getElementById('contactLastName').value.trim();
+      const email = document.getElementById('contactEmail').value.trim();
+      const phone = document.getElementById('contactPhone').value.trim();
+      const service = contactSectionForm.querySelector('input[name="contactService"]:checked')?.value || 'General Inquiry';
+      const message = document.getElementById('contactMessage').value.trim();
+      const subject = `Website inquiry: ${service}`;
+      const body = [
+        `Name: ${firstName} ${lastName}`.trim(),
+        `Email: ${email}`,
+        `Phone: ${phone || 'Not provided'}`,
+        `Service: ${service}`,
+        '',
+        message,
+      ].join('\n');
+      window.location.href = `mailto:samaniftikharit@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  }
 
   socialBtns.forEach((btn) => {
     btn.addEventListener('click', (e) => {
